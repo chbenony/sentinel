@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class InMemoryPolicyRegistryTest {
     @Test
-    void knownKeyReturnsPolicy(){
+    void knownKeyReturnsPolicy() {
 
         PolicyKey policyKey = new PolicyKey("app_1", "res_1");
         Policy policy = new Policy(2, 2.0);
@@ -37,7 +37,7 @@ public class InMemoryPolicyRegistryTest {
     }
 
     @Test
-    void registryIgnoresLaterChangesToCallersMap(){
+    void registryIgnoresLaterChangesToCallersMap() {
         Map<PolicyKey, Policy> policies = new HashMap<>();
 
         PolicyKey policyKey = new PolicyKey("app_1", "res_1");

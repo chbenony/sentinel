@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RateLimiterTest {
 
     @Test
-    void unknownPolicyThrows(){
+    void unknownPolicyThrows() {
         LongSupplier clock = () -> 0L;
         PolicyRegistry registry = new InMemoryPolicyRegistry(Map.of());
         InMemoryBucketStore store = new InMemoryBucketStore(clock);

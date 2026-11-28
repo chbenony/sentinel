@@ -14,7 +14,7 @@ public class TokenBucket {
         if (capacity <= 0) {
             throw new IllegalArgumentException("capacity must be positive");
         }
-        if (refillRate <= 0 || !Double.isFinite(refillRate)){
+        if (refillRate <= 0 || !Double.isFinite(refillRate)) {
             throw new IllegalArgumentException("refillRate must be positive and finite");
         }
         if (clock == null) {

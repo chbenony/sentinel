@@ -6,25 +6,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class PolicyEntryTest {
     @Test
-    void zeroCapacityThrows(){
+    void zeroCapacityThrows() {
         assertThrows(IllegalArgumentException.class, () ->
                 new PolicyEntry("app_1", "res_1", 0, 2.5));
     }
 
     @Test
-    void negativeCapacityThrows(){
+    void negativeCapacityThrows() {
         assertThrows(IllegalArgumentException.class, () ->
                 new PolicyEntry("app_1", "res_1", -1, 2.5));
     }
 
     @Test
-    void zeroRefillRateThrows(){
+    void zeroRefillRateThrows() {
         assertThrows(IllegalArgumentException.class, () ->
                 new PolicyEntry("app_1", "res_1", 1, 0));
     }
 
     @Test
-    void negativeRefillRateThrows(){
+    void negativeRefillRateThrows() {
         assertThrows(IllegalArgumentException.class, () ->
                 new PolicyEntry("app_1", "res_1", 1, -2.5));
     }
@@ -37,7 +37,7 @@ public class PolicyEntryTest {
 
     @Test
     void fractionalRefillRateIsAllowed() {
-       assertDoesNotThrow(() -> new PolicyEntry("app_1", "res_1", 10, 0.5));
+        assertDoesNotThrow(() -> new PolicyEntry("app_1", "res_1", 10, 0.5));
     }
 
     @Test

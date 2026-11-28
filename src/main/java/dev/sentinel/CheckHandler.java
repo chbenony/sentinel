@@ -57,7 +57,7 @@ public class CheckHandler implements HttpHandler {
             try (OutputStream outputStream = exchange.getResponseBody()) {
                 outputStream.write(responseBytes);
             }
-        } catch (JacksonException | IllegalArgumentException e){
+        } catch (JacksonException | IllegalArgumentException e) {
             exchange.sendResponseHeaders(400, -1);
             exchange.close();
         } catch (UnknownPolicyException e) {

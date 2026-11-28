@@ -3,7 +3,7 @@ package dev.sentinel;
 import java.util.Map;
 import java.util.Optional;
 
-public class InMemoryPolicyRegistry implements PolicyRegistry{
+public class InMemoryPolicyRegistry implements PolicyRegistry {
     private final Map<PolicyKey, Policy> policies;
 
     public InMemoryPolicyRegistry(Map<PolicyKey, Policy> policies) {
