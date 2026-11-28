@@ -24,6 +24,9 @@ Policies were hard-coded in `App.main` ([ADR 7](0007-hard-coded-policies-for-v1.
   2. `PolicyConfig.toPolicies()` handles conversion: `PolicyConfig` → `Map<PolicyKey, Policy>`, and **rejects duplicate** `application`/`resource` pairs.
   3. The existing `InMemoryPolicyRegistry` takes that map **unchanged**.
 - **Any bad config stops startup.** `PolicyEntry`'s compact constructor rejects blank names, `capacity < 1`, and a `refillRate` that isn't positive and finite. Jackson runs that constructor while reading the file.
+- **`PolicyLoader.defaultYamlMapper()`** configures Jackson, and both `App.main` and the tests use it:
+  - `ACCEPT_FLOAT_AS_INT` disabled: `capacity: 1.9` is rejected instead of becoming `1`.
+  - `STRICT_DUPLICATE_DETECTION` enabled: a field repeated within one entry is rejected instead of the last one silently winning.
 
 ## Alternatives considered
 
@@ -34,6 +37,7 @@ Policies were hard-coded in `App.main` ([ADR 7](0007-hard-coded-policies-for-v1.
 - **A `FilePolicyRegistry`** (what ADR 7 predicted): not needed. Loading is a startup concern and lookup is a runtime concern, so the registry stays as it was and only `App.main` changed.
 - **Leaving validation to `TokenBucket`:** buckets are created lazily, on a principal's first request. A `capacity: 0` would start fine, then every request would get a `400` from the handler, telling clients *they* sent bad requests when the mistake was Sentinel's config.
 - **Hot reload:** YAGNI. Policies change rarely, and a restart is fine.
+- **Strict scalar types** (Jackson coercion config, ~8 lines): would reject `application: 42`, `application: true`, and `capacity: "100"`. YAML infers types from unquoted values by design, and Jackson coerces them to the record's types (it does the same for JSON). Strictness would force config authors to quote numeric-looking names, which works against choosing YAML for human-friendly config. Coerced values load exactly as written, so no limit is silently changed. Kept lenient.
 
 ## Consequences
 
