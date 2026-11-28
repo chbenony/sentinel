@@ -33,8 +33,10 @@ public class App {
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
 
-        CheckHandler handler = new CheckHandler(rateLimiter, CheckHandler.defaultJsonMapper());
-        server.createContext("/v1/limits/check", handler);
+        CheckHandler checkHandler = new CheckHandler(rateLimiter, CheckHandler.defaultJsonMapper());
+        HealthHandler healthHandler = new HealthHandler();
+        server.createContext("/v1/limits/check", checkHandler);
+        server.createContext("/healthz", healthHandler);
         server.start();
     }
 }
