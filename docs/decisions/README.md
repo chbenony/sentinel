@@ -14,6 +14,7 @@ See the [architecture diagram](../architecture.md) for how the pieces fit togeth
 | [4](0004-natural-composite-keys.md) | Natural composite keys as records | Accepted |
 | [5](0005-fail-closed-on-unknown-policy.md) | Fail closed on unknown policies | Accepted |
 | [6](0006-in-memory-storage-for-v1.md) | In-memory storage for v1, Redis when scaling out | Accepted |
-| [7](0007-hard-coded-policies-for-v1.md) | Hard-coded policies behind an interface for v1 | Accepted |
+| [7](0007-hard-coded-policies-for-v1.md) | Hard-coded policies behind an interface for v1 | Superseded by 10 |
 | [8](0008-jdk-httpserver-and-jackson.md) | JDK `HttpServer` + Jackson for the HTTP layer | Accepted |
 | [9](0009-check-api-contract.md) | `/v1/limits/check` API contract | Accepted |
+| [10](0010-policies-from-yaml-config.md) | Policies loaded from a YAML file at startup | Accepted |

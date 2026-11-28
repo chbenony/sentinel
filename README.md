@@ -17,7 +17,7 @@ It is built for [Sift](https://github.com/chbenony/sift) (an AI gateway with its
 - ✅ Thread-safe token bucket with lazy refill, covered by concurrency tests
 - ✅ `POST /v1/limits/check` on the JDK `HttpServer` with virtual threads
 - ✅ Fails closed on unknown policies
-- ⏳ Policies are hard-coded in `App.main` (config file next)
+- ✅ Policies loaded from a YAML file, validated at startup
 - ⏳ Shared state across instances (Redis) — until then, run one instance
 - ⏳ Metrics and client authentication
 
@@ -40,7 +40,32 @@ curl -i -X POST localhost:8080/v1/limits/check \
 {"allowed":true,"remaining":99,"retryAfterMillis":0}
 ```
 
-The built-in policy for `sift`/`chat` allows a burst of 100 and refills 10 tokens per second.
+The sample policy in [`config/policies.yml`](config/policies.yml) gives `sift`/`chat` a burst of 100, refilling 10 tokens per second.
+
+## ⚙️ Configuring policies
+
+Policies live in a YAML file, read once at startup:
+
+```yaml
+policies:
+  # Sift chat: burst of 100, then a steady 10 requests/sec.
+  - application: sift
+    resource: chat
+    capacity: 100      # max tokens = largest burst (integer >= 1)
+    refillRate: 10.0   # tokens per second (> 0, decimals allowed)
+```
+
+Sentinel reads the path from `SENTINEL_POLICIES`, falling back to `config/policies.yml`:
+
+```sh
+SENTINEL_POLICIES=/etc/sentinel/policies.yml ./gradlew run
+```
+
+- 🚫 Each `application`/`resource` pair may appear only once.
+- 💥 A missing file, a duplicate, or an invalid value **stops Sentinel at startup**, so bad config can't reach clients.
+- 🔄 Changes take effect on restart.
+
+Why YAML and an env var: see [ADR 10](docs/decisions/0010-policies-from-yaml-config.md).
 
 ## 🔌 API
 
