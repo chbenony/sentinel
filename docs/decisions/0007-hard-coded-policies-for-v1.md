@@ -1,6 +1,6 @@
 # 7. Hard-coded policies behind an interface for v1
 
-- **Status:** Accepted (to be revisited when Sift integrates)
+- **Status:** Superseded by [10](0010-policies-from-yaml-config.md)
 - **Date:** 2026-11-06
 
 ## Context
