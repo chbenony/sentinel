@@ -19,7 +19,7 @@ public class App {
         String policiesPath = Objects.requireNonNullElse(System.getenv("SENTINEL_POLICIES"),
                 "config/policies.yml");
         Path path = Path.of(policiesPath);
-        YAMLMapper mapper = YAMLMapper.builder().build();
+        YAMLMapper mapper = PolicyLoader.defaultYamlMapper();
         PolicyLoader loader = new PolicyLoader(path, mapper);
         Map<PolicyKey, Policy> policies = loader.load().toPolicies();
         PolicyRegistry registry = new InMemoryPolicyRegistry(policies);
