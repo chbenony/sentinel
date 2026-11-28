@@ -4,19 +4,26 @@
 package dev.sentinel;
 
 import com.sun.net.httpserver.HttpServer;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Executors;
 
 public class App {
-    //v1: Policies are hardcoded for now; Replacing later with a loading config later
     static void main(String[] args) throws IOException {
         //Creating a registry
-        PolicyKey policyKey = new PolicyKey("sift", "chat");
-        Policy policy = new Policy(100, 10.0);
-        PolicyRegistry registry = new InMemoryPolicyRegistry(Map.of(policyKey, policy));
+        String policiesPath = Objects.requireNonNullElse(System.getenv("SENTINEL_POLICIES"),
+                "config/policies.yml");
+        Path path = Path.of(policiesPath);
+        YAMLMapper mapper = YAMLMapper.builder().build();
+        PolicyLoader loader = new PolicyLoader(path, mapper);
+        Map<PolicyKey, Policy> policies = loader.load().toPolicies();
+        PolicyRegistry registry = new InMemoryPolicyRegistry(policies);
+
 
         // Create a bucket store and a new rate Limiter
         BucketStore store = new InMemoryBucketStore(System::nanoTime);
