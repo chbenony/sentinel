@@ -1,0 +1,9 @@
+# Keep the build context small and free of local or private files.
+.git
+.gradle
+.idea
+.claude
+build
+*.zip
+.DS_Store
+notes.md

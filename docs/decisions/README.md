@@ -18,3 +18,4 @@ See the [architecture diagram](../architecture.md) for how the pieces fit togeth
 | [8](0008-jdk-httpserver-and-jackson.md) | JDK `HttpServer` + Jackson for the HTTP layer | Accepted |
 | [9](0009-check-api-contract.md) | `/v1/limits/check` API contract | Accepted |
 | [10](0010-policies-from-yaml-config.md) | Policies loaded from a YAML file at startup | Accepted |
+| [11](0011-healthz-and-container-packaging.md) | `/healthz` and container packaging | Accepted |

@@ -18,6 +18,7 @@ It is built for [Sift](https://github.com/chbenony/sift) (an AI gateway with its
 - ✅ `POST /v1/limits/check` on the JDK `HttpServer` with virtual threads
 - ✅ Fails closed on unknown policies
 - ✅ Policies loaded from a YAML file, validated at startup
+- ✅ `GET /healthz` and a Docker image
 - ⏳ Shared state across instances (Redis) — until then, run one instance
 - ⏳ Metrics and client authentication
 
@@ -42,7 +43,7 @@ curl -i -X POST localhost:8080/v1/limits/check \
 
 The sample policy in [`config/policies.yml`](config/policies.yml) gives `sift`/`chat` a burst of 100, refilling 10 tokens per second.
 
-## ⚙️ Configuring policies
+## ⚙️ Configuration
 
 Policies live in a YAML file, read once at startup:
 
@@ -55,10 +56,15 @@ policies:
     refillRate: 10.0   # tokens per second (> 0, decimals allowed)
 ```
 
-Sentinel reads the path from `SENTINEL_POLICIES`, falling back to `config/policies.yml`:
+Sentinel reads its settings from environment variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SENTINEL_POLICIES` | `config/policies.yml` | Path to the policy file |
+| `PORT` | `8080` | Port to listen on |
 
 ```sh
-SENTINEL_POLICIES=/etc/sentinel/policies.yml ./gradlew run
+SENTINEL_POLICIES=/etc/sentinel/policies.yml PORT=9090 ./gradlew run
 ```
 
 - 🚫 Each `application`/`resource` pair may appear only once.
@@ -67,9 +73,31 @@ SENTINEL_POLICIES=/etc/sentinel/policies.yml ./gradlew run
 
 Why YAML and an env var: see [ADR 10](docs/decisions/0010-policies-from-yaml-config.md).
 
+## 🐳 Docker
+
+```sh
+docker build -t sentinel .
+docker run --rm -p 8080:8080 sentinel
+```
+
+The image includes `config/policies.yml`. To use your own, mount it and point `SENTINEL_POLICIES` at it:
+
+```sh
+docker run --rm -p 8080:8080 \
+  -v "$PWD/my-policies.yml:/etc/sentinel/policies.yml:ro" \
+  -e SENTINEL_POLICIES=/etc/sentinel/policies.yml \
+  sentinel
+```
+
+Why it's built this way (multi-stage, non-root, exec-form entrypoint): see [ADR 11](docs/decisions/0011-healthz-and-container-packaging.md).
+
 ## 🔌 API
 
-`POST /v1/limits/check`
+### `GET /healthz`
+
+`200` + `{"status":"ok"}` when Sentinel is up. Any other method gets `405`. Use it for liveness and readiness probes.
+
+### `POST /v1/limits/check`
 
 | Request field | Type | Notes |
 |---|---|---|
