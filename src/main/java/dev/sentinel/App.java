@@ -15,9 +15,15 @@ import java.util.concurrent.Executors;
 
 public class App {
     static void main(String[] args) throws IOException {
-        //Creating a registry
+
+        //Config
         String policiesPath = Objects.requireNonNullElse(System.getenv("SENTINEL_POLICIES"),
                 "config/policies.yml");
+        int port = Integer.parseInt(Objects.requireNonNullElse(System.getenv("PORT"),
+                "8080"));
+
+
+        //Creating a registry
         Path path = Path.of(policiesPath);
         YAMLMapper mapper = PolicyLoader.defaultYamlMapper();
         PolicyLoader loader = new PolicyLoader(path, mapper);
@@ -25,12 +31,12 @@ public class App {
         PolicyRegistry registry = new InMemoryPolicyRegistry(policies);
 
 
-        // Create a bucket store and a new rate Limiter
+        //Create a bucket store and a new rate Limiter
         BucketStore store = new InMemoryBucketStore(System::nanoTime);
         RateLimiter rateLimiter = new RateLimiter(registry, store);
 
-        //This is our handler here
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        //Creates the Http Server
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
 
         CheckHandler checkHandler = new CheckHandler(rateLimiter, CheckHandler.defaultJsonMapper());
